@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Backend Interview Prep — Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --bg: #05060E;
+    --bg-elevated: rgba(20, 26, 48, 0.55);
+    --bg-card: rgba(14, 18, 38, 0.5);
+    --border: rgba(99, 179, 237, 0.18);
+    --border-soft: rgba(99, 179, 237, 0.09);
+    --text: #EAF2FF;
+    --text-muted: #93A4C9;
+    --text-dim: #5C6B93;
+    --accent: #00E5FF;
+    --accent-2: #A855F7;
+    --accent-dim: rgba(0, 229, 255, 0.12);
+    --pass: #2EF2A8;
+    --pass-dim: rgba(46, 242, 168, 0.12);
+    --pass-strong: rgba(46, 242, 168, 0.45);
+    --off: rgba(120, 140, 190, 0.12);
+    --danger: #FF4D6D;
+    --glow-cyan: 0 0 18px rgba(0, 229, 255, 0.55);
+    --glow-green: 0 0 18px rgba(46, 242, 168, 0.55);
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    padding: 40px 20px 100px;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ANIMATED FUTURISTIC BACKDROP */
+  .bg-layer{
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(0, 229, 255, 0.16), transparent 60%),
+      radial-gradient(1000px 600px at 100% 0%, rgba(168, 85, 247, 0.18), transparent 55%),
+      radial-gradient(900px 700px at 50% 120%, rgba(46, 242, 168, 0.12), transparent 60%),
+      var(--bg);
+  }
+  #starfield{
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .bg-grid{
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(99, 179, 237, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99, 179, 237, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 40%, transparent 100%);
+    animation: gridDrift 24s linear infinite;
+  }
+  @keyframes gridDrift{
+    from{ background-position: 0 0, 0 0; }
+    to{ background-position: 44px 44px, 44px 44px; }
+  }
+  .orb{
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(70px);
+    z-index: -1;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .orb.a{ width: 380px; height: 380px; background: #00E5FF; top: -120px; left: -80px; animation: float1 16s ease-in-out infinite; }
+  .orb.b{ width: 420px; height: 420px; background: #A855F7; top: 20%; right: -140px; animation: float2 20s ease-in-out infinite; }
+  .orb.c{ width: 340px; height: 340px; background: #2EF2A8; bottom: -120px; left: 30%; animation: float1 22s ease-in-out infinite; }
+  @keyframes float1{ 0%,100%{ transform: translate(0,0); } 50%{ transform: translate(40px, 50px); } }
+  @keyframes float2{ 0%,100%{ transform: translate(0,0); } 50%{ transform: translate(-50px, 40px); } }
+
+  .wrap{ max-width: 880px; margin: 0 auto; position: relative; }
+
+  /* glass surface mixin via class */
+  .glass{
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* HEADER */
+  .header{ margin-bottom: 28px; text-align: center; }
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-shadow: var(--glow-cyan);
+  }
+  h1{
+    font-family: 'Orbitron', 'JetBrains Mono', monospace;
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    background: linear-gradient(100deg, #00E5FF 0%, #A855F7 50%, #2EF2A8 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 8s linear infinite;
+  }
+  @keyframes shimmer{ to{ background-position: 200% center; } }
+
+  /* GLITCH TITLE */
+  .glitch{ position: relative; display: inline-block; }
+  .glitch::before,
+  .glitch::after{
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  .glitch::before{
+    background: linear-gradient(100deg, #00E5FF, #00E5FF);
+    -webkit-background-clip: text; background-clip: text;
+    animation: glitch-a 3.4s infinite steps(2, jump-none);
+  }
+  .glitch::after{
+    background: linear-gradient(100deg, #FF4D6D, #A855F7);
+    -webkit-background-clip: text; background-clip: text;
+    animation: glitch-b 2.9s infinite steps(2, jump-none);
+  }
+  @keyframes glitch-a{
+    0%, 88%, 100%{ transform: translate(0,0); clip-path: inset(0 0 0 0); opacity: 0; }
+    90%{ transform: translate(-2px, -1px); clip-path: inset(10% 0 60% 0); opacity: 0.9; }
+    93%{ transform: translate(2px, 1px); clip-path: inset(70% 0 10% 0); opacity: 0.9; }
+    96%{ transform: translate(-1px, 1px); clip-path: inset(30% 0 40% 0); opacity: 0.9; }
+  }
+  @keyframes glitch-b{
+    0%, 85%, 100%{ transform: translate(0,0); clip-path: inset(0 0 0 0); opacity: 0; }
+    87%{ transform: translate(2px, 1px); clip-path: inset(60% 0 15% 0); opacity: 0.85; }
+    91%{ transform: translate(-2px, -1px); clip-path: inset(15% 0 55% 0); opacity: 0.85; }
+    95%{ transform: translate(1px, 2px); clip-path: inset(45% 0 35% 0); opacity: 0.85; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .glitch::before, .glitch::after{ animation: none; opacity: 0; }
+  }
+
+  .sub{ color: var(--text-muted); font-size: 14px; margin-top: 10px; }
+
+  /* AUTH */
+  .auth-box{
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+    min-height: 44px;
+  }
+  .auth-hint{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .user-chip{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 6px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .user-chip img{
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 229, 255, 0.4);
+  }
+  .user-chip span{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .signout-btn{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .signout-btn:hover{ color: var(--danger); border-color: var(--danger); }
+
+  /* GATED / LOCKED CONTENT */
+  .gated{ transition: filter 0.35s ease, opacity 0.35s ease; }
+  body.locked .gated{
+    filter: blur(7px);
+    opacity: 0.5;
+    pointer-events: none;
+    user-select: none;
+  }
+  .preview-badge{
+    display: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--pass);
+    background: var(--pass-dim);
+    border: 1px solid rgba(46, 242, 168, 0.35);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  body.locked .preview-badge{ display: inline-block; }
+
+  .lock-banner{
+    display: none;
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    z-index: 50;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: rgba(10, 14, 32, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    box-shadow: 0 10px 50px rgba(0, 229, 255, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    max-width: calc(100% - 40px);
+  }
+  body.locked .lock-banner{ display: flex; }
+  .lock-banner .lock-text{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .lock-banner .lock-text b{ color: var(--accent); text-shadow: var(--glow-cyan); }
+
+  /* STATUS BAR */
+  .statusbar{
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin: 26px 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+    box-shadow: 0 8px 40px rgba(0, 229, 255, 0.06), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .statusbar-row{ display:flex; align-items:center; gap: 12px; }
+  .build-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+  .progress-track{
+    flex: 1;
+    height: 10px;
+    background: var(--off);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+  }
+  .progress-fill{
+    height: 100%;
+    background: linear-gradient(90deg, #00E5FF, #2EF2A8);
+    border-radius: 6px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+    box-shadow: var(--glow-green);
+  }
+  .progress-count{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pass);
+    white-space: nowrap;
+    min-width: 90px;
+    text-align: right;
+    text-shadow: var(--glow-green);
+  }
+  .streak-box{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    padding: 10px 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.12);
+  }
+  .streak-num{ font-weight: 700; font-size: 16px; text-shadow: var(--glow-cyan); }
+
+  /* COMMIT GRAPH */
+  .graph-section{
+    margin: 24px 0 32px;
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .graph-title{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .graph-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 13px);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 13px);
+    gap: 3px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .day-cell{
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    background: var(--off);
+    transition: transform 0.15s ease;
+  }
+  .day-cell:hover{ transform: scale(1.35); }
+  .day-cell[data-level="1"]{ background: var(--pass-dim); box-shadow: 0 0 6px rgba(46,242,168,0.25); }
+  .day-cell[data-level="2"]{ background: var(--pass-strong); box-shadow: 0 0 8px rgba(46,242,168,0.4); }
+  .day-cell[data-level="3"]{ background: var(--pass); box-shadow: var(--glow-green); }
+  .day-cell.today{ box-shadow: 0 0 0 2px var(--accent), var(--glow-cyan); }
+
+  /* SECTIONS */
+  .section{
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  }
+  .section:hover{
+    border-color: rgba(0, 229, 255, 0.35);
+    box-shadow: 0 6px 30px rgba(0, 229, 255, 0.08);
+  }
+  .section-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease;
+  }
+  .section-header:hover{ background: rgba(0, 229, 255, 0.05); }
+  .section-title-row{ display: flex; align-items: center; gap: 12px; }
+  .section-num{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title{ font-size: 15px; font-weight: 600; }
+  .section-meta{ display: flex; align-items: center; gap: 14px; }
+  .section-frac{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .mini-track{
+    width: 64px; height: 6px;
+    background: var(--off);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .mini-fill{ height: 100%; background: linear-gradient(90deg, #00E5FF, #2EF2A8); box-shadow: var(--glow-green); transition: width 0.5s ease; }
+  .chevron{
+    color: var(--accent);
+    transition: transform 0.25s ease;
+    font-size: 12px;
+  }
+  .section.collapsed .chevron{ transform: rotate(-90deg); }
+  .section-body{
+    padding: 4px 20px 16px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .section.collapsed .section-body{ display: none; }
+
+  .item{
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .item:last-child{ border-bottom: none; }
+  .checkbox{
+    width: 20px; height: 20px;
+    border: 2px solid var(--text-dim);
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .checkbox:hover{ border-color: var(--pass); box-shadow: var(--glow-green); }
+  .checkbox.checked{
+    background: linear-gradient(135deg, #2EF2A8, #00E5FF);
+    border-color: transparent;
+    box-shadow: var(--glow-green);
+  }
+  .checkbox.checked::after{
+    content: "";
+    width: 5px; height: 10px;
+    border: solid #05060E;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .item-body{ flex: 1; }
+  .item-text{
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .item.done .item-text{ color: var(--text-dim); text-decoration: line-through; }
+  .resources{ display: flex; flex-wrap: wrap; gap: 6px; }
+  .resource-link{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  .resource-link:hover{
+    background: rgba(0, 229, 255, 0.2);
+    box-shadow: var(--glow-cyan);
+    color: #fff;
+  }
+
+  /* table (version reference) */
+  table th{ letter-spacing: 0.04em; }
+
+  .reset-row{
+    text-align: center;
+    margin-top: 34px;
+  }
+  .reset-btn{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .reset-btn:hover{ color: var(--danger); border-color: var(--danger); box-shadow: 0 0 16px rgba(255,77,109,0.4); }
+
+  @media (max-width: 600px){
+    h1{ font-size: 24px; }
+    .statusbar{ grid-template-columns: 1fr; }
+    .streak-box{ text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<canvas id="starfield"></canvas>
+<div class="bg-grid"></div>
+<div class="orb a"></div>
+<div class="orb b"></div>
+<div class="orb c"></div>
+<div class="wrap">
+
+  <div class="header">
+    <div class="eyebrow">// switch_prep.java</div>
+    <h1 class="glitch" data-text="Java Backend Interview Tracker">Java Backend Interview Tracker</h1>
+    <div class="sub">Core Java · Concurrency · Spring · DSA — check things off as you go. Progress saves automatically.</div>
+    <div class="auth-box" id="authBox"></div>
+  </div>
+
+  <div class="statusbar glass gated">
+    <div class="statusbar-row">
+      <span class="build-label">TOTAL_PROGRESS</span>
+      <div class="progress-track"><div class="progress-fill" id="mainProgressFill"></div></div>
+      <span class="progress-count" id="mainProgressCount">0 / 0</span>
+    </div>
+    <div class="streak-box">STREAK <span class="streak-num" id="streakNum">0</span>d</div>
+  </div>
+
+  <div class="graph-section glass gated">
+    <div class="graph-title">DAILY_ACTIVITY (last 70 days)</div>
+    <div class="graph-grid" id="graphGrid"></div>
+  </div>
+
+  <div class="section glass gated" style="margin-bottom: 24px;">
+    <div class="section-header" data-toggle="version-compare" style="cursor: default;">
+      <div class="section-title-row">
+        <div class="section-num">JV</div>
+        <div class="section-title">Reference: Java 8 vs 17 vs 22</div>
+      </div>
+    </div>
+    <div class="section-body" style="padding-top: 8px;">
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <th style="text-align: left; padding: 8px 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-weight: 500;">Version</th>
+              <th style="text-align: left; padding: 8px 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-weight: 500;">Released / LTS?</th>
+              <th style="text-align: left; padding: 8px 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-weight: 500;">Key things to know</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--border-soft);">
+              <td style="padding: 10px; font-weight: 500; white-space: nowrap;">Java 8</td>
+              <td style="padding: 10px; color: var(--text-muted); white-space: nowrap;">2014 — LTS</td>
+              <td style="padding: 10px; color: var(--text);">Lambda expressions, Streams API, Optional, default/static interface methods, new java.time API. Still widely used in legacy/enterprise codebases — this is most likely what your current org runs.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-soft);">
+              <td style="padding: 10px; font-weight: 500; white-space: nowrap;">Java 17</td>
+              <td style="padding: 10px; color: var(--text-muted); white-space: nowrap;">2021 — LTS</td>
+              <td style="padding: 10px; color: var(--text);">Records, sealed classes, pattern matching for instanceof, text blocks, var (local type inference), switch expressions, stronger encapsulation, G1GC/ZGC maturing. Spring Boot 3 requires Java 17+ — the current default for new product-based company projects.</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; font-weight: 500; white-space: nowrap;">Java 22</td>
+              <td style="padding: 10px; color: var(--text-muted); white-space: nowrap;">2024 — not LTS</td>
+              <td style="padding: 10px; color: var(--text);">Unnamed variables/patterns (_), record patterns and pattern matching for switch finalized, Stream gatherers (custom intermediate ops), Foreign Function & Memory API finalized, virtual threads (finalized in 21) widely usable. Note: Java 21 is the current LTS after 17 — 22 is a short-support feature release, good to know the distinction if asked.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="sectionsContainer"></div>
+
+  <div class="reset-row">
+    <button class="reset-btn" id="resetBtn">reset_all_progress()</button>
+  </div>
+
+</div>
+
+<div class="lock-banner" id="lockBanner">
+  <span class="lock-text">🔒 Sign in with Google to unlock <b>all sections</b></span>
+  <div id="lockBannerBtn"></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    title: "Core Java Fundamentals",
+    items: [
+      {
+        text: "JDK vs JRE vs JVM — what each one actually contains and does, in your own words",
+        resources: [
+          { label: "Baeldung: JDK vs JRE vs JVM", url: "https://www.baeldung.com/jvm-vs-jre-vs-jdk" }
+        ]
+      },
+      {
+        text: "JVM architecture — class loader, runtime data areas, execution engine (JIT compiler at a conceptual level)",
+        resources: [
+          { label: "Baeldung: JVM architecture", url: "https://www.baeldung.com/jvm-architecture" }
+        ]
+      },
+      {
+        text: "Memory handling — heap vs stack, what lives where, method area/metaspace",
+        resources: [
+          { label: "Baeldung: Java memory management", url: "https://www.baeldung.com/java-memory-management-interview-questions" },
+          { label: "Baeldung: Stack vs Heap", url: "https://www.baeldung.com/java-stack-heap" }
+        ]
+      },
+      {
+        text: "Garbage collection — how it decides what to collect, young/old generation, common GC algorithms at a conceptual level",
+        resources: [
+          { label: "Baeldung: Java garbage collection", url: "https://www.baeldung.com/jvm-garbage-collectors" }
+        ]
+      },
+      {
+        text: "Memory leaks in Java — how they happen despite GC (unclosed resources, static references, listener leaks)",
+        resources: [
+          { label: "Baeldung: Memory leaks", url: "https://www.baeldung.com/java-memory-leaks" }
+        ]
+      },
+      {
+        text: "String internals — String pool, why String is immutable, StringBuilder vs StringBuffer",
+        resources: [
+          { label: "Baeldung: String pool", url: "https://www.baeldung.com/java-string-pool" },
+          { label: "Baeldung: StringBuilder vs StringBuffer", url: "https://www.baeldung.com/java-string-builder-string-buffer" }
+        ]
+      },
+      {
+        text: "Serialization — Serializable interface, transient keyword, serialVersionUID, why it matters for caching/distributed systems",
+        resources: [
+          { label: "Baeldung: Serialization guide", url: "https://www.baeldung.com/java-serialization" }
+        ]
+      },
+      {
+        text: "Java version differences — what actually changed from 8 to 17 to 22 (see dedicated comparison below)",
+        resources: [
+          { label: "Java 8 vs 11 vs 17 vs 21 comparison", url: "https://www.guvi.in/blog/java-8-vs-java-11-vs-java-17-vs-java-21-comparison/" },
+          { label: "OpenJDK JEP index", url: "https://openjdk.org/jeps/0" }
+        ]
+      },
+      {
+        text: "OOP pillars — inheritance, polymorphism, abstraction, encapsulation (be ready to explain with real examples, not textbook definitions)",
+        resources: [
+          { label: "Baeldung: OOP", url: "https://www.baeldung.com/java-oop" },
+          { label: "Telusko YT playlist", url: "https://www.youtube.com/results?search_query=telusko+java+oop+playlist" }
+        ]
+      },
+      {
+        text: "Collections framework deep-dive — List/Set/Map internals, ArrayList vs LinkedList, HashMap internal working",
+        resources: [
+          { label: "Baeldung: Collections", url: "https://www.baeldung.com/java-collections" },
+          { label: "Baeldung: HashMap internals", url: "https://www.baeldung.com/java-hashmap" }
+        ]
+      },
+      {
+        text: "Streams API — creation, intermediate vs terminal ops, collectors, grouping/partitioning",
+        resources: [
+          { label: "Baeldung: Streams guide", url: "https://www.baeldung.com/java-8-streams" },
+          { label: "Baeldung: Collectors", url: "https://www.baeldung.com/java-8-collectors" }
+        ]
+      },
+      {
+        text: "Solve 10+ problems using Streams (word frequency count, group employees by dept, nth highest salary, flatten nested lists)",
+        resources: [
+          { label: "Baeldung: Stream examples", url: "https://www.baeldung.com/java-8-streams-introduction" },
+          { label: "LeetCode practice", url: "https://leetcode.com/" }
+        ]
+      },
+      {
+        text: "Immutability — write an immutable class from scratch (final class, private final fields, no setters, defensive copies)",
+        resources: [
+          { label: "Baeldung: Immutable classes", url: "https://www.baeldung.com/java-immutable-object" }
+        ]
+      },
+      {
+        text: "equals(), hashCode(), Comparable vs Comparator — contract rules and common pitfalls",
+        resources: [
+          { label: "Baeldung: equals/hashCode", url: "https://www.baeldung.com/java-equals-hashcode-contracts" },
+          { label: "Coding with John YT", url: "https://www.youtube.com/results?search_query=coding+with+john+equals+hashcode" }
+        ]
+      },
+      {
+        text: "Exception handling — checked vs unchecked, custom exceptions, try-with-resources",
+        resources: [
+          { label: "Baeldung: Exceptions", url: "https://www.baeldung.com/java-exceptions" }
+        ]
+      },
+      {
+        text: "Generics — bounded types, wildcards (? extends / ? super), type erasure",
+        resources: [
+          { label: "Baeldung: Generics", url: "https://www.baeldung.com/java-generics" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Java 8 Features",
+    items: [
+      {
+        text: "Functional interfaces — Predicate, Function, Supplier, Consumer, and writing your own with @FunctionalInterface",
+        resources: [
+          { label: "Baeldung: Functional interfaces", url: "https://www.baeldung.com/java-8-functional-interfaces" }
+        ]
+      },
+      {
+        text: "Lambda expressions — syntax, capturing variables, when a lambda is cleaner than an anonymous class",
+        resources: [
+          { label: "Baeldung: Lambda expressions", url: "https://www.baeldung.com/java-8-lambda-expressions-tips" }
+        ]
+      },
+      {
+        text: "Optional — avoiding null checks, map/filter/orElse chains, when NOT to use Optional (fields, parameters)",
+        resources: [
+          { label: "Baeldung: Optional guide", url: "https://www.baeldung.com/java-optional" }
+        ]
+      },
+      {
+        text: "Method references — the four kinds (static, instance, particular object, constructor) and when each reads cleaner than a lambda",
+        resources: [
+          { label: "Baeldung: Method references", url: "https://www.baeldung.com/java-method-references" }
+        ]
+      },
+      {
+        text: "Default and static methods in interfaces — why they were added, backward compatibility reasoning",
+        resources: [
+          { label: "Baeldung: Default methods", url: "https://www.baeldung.com/java-static-default-methods" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Concurrency & Multithreading",
+    items: [
+      {
+        text: "Thread basics — creation (Thread vs Runnable), lifecycle states",
+        resources: [
+          { label: "Jenkov: Concurrency", url: "https://jenkov.com/tutorials/java-concurrency/index.html" },
+          { label: "Telusko multithreading YT", url: "https://www.youtube.com/results?search_query=telusko+multithreading+playlist" }
+        ]
+      },
+      {
+        text: "synchronized, wait/notify, locks (ReentrantLock) — when to use which",
+        resources: [
+          { label: "Baeldung: Synchronization", url: "https://www.baeldung.com/java-synchronized" },
+          { label: "Jenkov: Locks", url: "https://jenkov.com/tutorials/java-util-concurrent/locks.html" }
+        ]
+      },
+      {
+        text: "Executor framework & thread pools — ExecutorService, Future, CompletableFuture",
+        resources: [
+          { label: "Baeldung: ExecutorService", url: "https://www.baeldung.com/java-executor-service-tutorial" },
+          { label: "Baeldung: CompletableFuture", url: "https://www.baeldung.com/java-completablefuture" }
+        ]
+      },
+      {
+        text: "Coding problem: Producer-Consumer — implement with wait/notify, then redo with BlockingQueue",
+        resources: [
+          { label: "Baeldung: Producer-Consumer", url: "https://www.baeldung.com/java-producer-consumer-problem" }
+        ]
+      },
+      {
+        text: "Coding problem: print odd/even numbers alternately using two threads",
+        resources: [
+          { label: "GeeksforGeeks", url: "https://www.geeksforgeeks.org/java/print-even-and-odd-numbers-in-a-sequence-using-2-threads-in-java/" }
+        ]
+      },
+      {
+        text: "Coding problem: thread-safe singleton, bounded buffer",
+        resources: [
+          { label: "Baeldung: Singleton", url: "https://www.baeldung.com/java-singleton" }
+        ]
+      },
+      {
+        text: "Concurrent collections — ConcurrentHashMap, CopyOnWriteArrayList, and why plain HashMap isn't thread-safe",
+        resources: [
+          { label: "Baeldung: Concurrent Collections", url: "https://www.baeldung.com/java-concurrent-collections" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "HTTP & REST Fundamentals",
+    items: [
+      {
+        text: "HTTP status codes — 200 vs 201 vs 204, 4xx vs 5xx, and which one you'd return for common scenarios",
+        resources: [
+          { label: "MDN: HTTP status codes", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" }
+        ]
+      },
+      {
+        text: "Idempotency — which HTTP methods are idempotent and why it matters for retries",
+        resources: [
+          { label: "Baeldung: Idempotent REST APIs", url: "https://www.baeldung.com/cs/idempotent-rest-apis" }
+        ]
+      },
+      {
+        text: "PUT vs PATCH vs POST — the actual semantic difference, not just \"PATCH is partial update\"",
+        resources: [
+          { label: "Baeldung: PUT vs PATCH vs POST", url: "https://www.baeldung.com/rest-http-put-vs-post" }
+        ]
+      },
+      {
+        text: "REST API versioning strategies — URL versioning vs header versioning, and tradeoffs",
+        resources: [
+          { label: "Baeldung: REST API versioning", url: "https://www.baeldung.com/rest-versioning" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Spring / Spring Boot",
+    items: [
+      {
+        text: "Dependency Injection & bean lifecycle — constructor vs field injection, @Component/@Bean scopes",
+        resources: [
+          { label: "Baeldung: Spring DI", url: "https://www.baeldung.com/spring-dependency-injection" }
+        ]
+      },
+      {
+        text: "Bean lifecycle in detail — instantiation, @PostConstruct/@PreDestroy, BeanPostProcessor hooks",
+        resources: [
+          { label: "Baeldung: Bean lifecycle", url: "https://www.baeldung.com/spring-bean-lifecycle" }
+        ]
+      },
+      {
+        text: "Caching in Spring — @Cacheable, @CacheEvict, and how a cache provider like Redis plugs in",
+        resources: [
+          { label: "Baeldung: Spring caching", url: "https://www.baeldung.com/spring-cache-tutorial" }
+        ]
+      },
+      {
+        text: "REST controllers & request flow — how a request travels through DispatcherServlet to response",
+        resources: [
+          { label: "Baeldung: Spring REST", url: "https://www.baeldung.com/rest-with-spring-series" },
+          { label: "in28Minutes Udemy", url: "https://www.udemy.com/user/in28minutes/" }
+        ]
+      },
+      {
+        text: "JPA/Hibernate basics — entity mapping, lazy vs eager loading, the N+1 query problem",
+        resources: [
+          { label: "Baeldung: N+1 problem", url: "https://www.baeldung.com/java-hibernate-n-plus-one-problem" }
+        ]
+      },
+      {
+        text: "@Transactional behavior — propagation, rollback rules, common gotchas",
+        resources: [
+          { label: "Baeldung: @Transactional", url: "https://www.baeldung.com/transaction-configuration-with-jpa-and-spring" }
+        ]
+      },
+      {
+        text: "JWT structure — header.payload.signature, how signing/verification works",
+        resources: [
+          { label: "jwt.io intro", url: "https://jwt.io/introduction" }
+        ]
+      },
+      {
+        text: "Implement Spring Security + JWT auth end to end in a sample project",
+        resources: [
+          { label: "Java Techie YT", url: "https://www.youtube.com/results?search_query=java+techie+jwt+authentication+spring+boot" },
+          { label: "Baeldung: Spring Security JWT", url: "https://www.baeldung.com/spring-security-oauth-jwt" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "DSA / Problem Solving",
+    items: [
+      {
+        text: "If starting from scratch or want full structure — work through Striver's A2Z DSA course sheet (450+ problems, step-by-step from basics to advanced, free with video explanations)",
+        resources: [
+          { label: "Striver's A2Z DSA Sheet", url: "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/" }
+        ]
+      },
+      {
+        text: "If short on time — use Striver's SDE Sheet instead (curated, company-tagged, faster to finish than the A2Z sheet)",
+        resources: [
+          { label: "Striver's SDE Sheet", url: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/" }
+        ]
+      },
+      {
+        text: "Arrays & strings — easy to medium set (two-pointer, sliding window, prefix sums)",
+        resources: [
+          { label: "Striver's SDE Sheet", url: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/" }
+        ]
+      },
+      {
+        text: "HashMap-based problems — frequency counting, subarray sums, grouping",
+        resources: [
+          { label: "Striver's SDE Sheet", url: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/" }
+        ]
+      },
+      {
+        text: "Recursion & backtracking basics — subsets, permutations",
+        resources: [
+          { label: "Striver's SDE Sheet", url: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/" }
+        ]
+      },
+      {
+        text: "Linked lists, stacks, queues — reversal, cycle detection, monotonic stack problems",
+        resources: [
+          { label: "Striver's SDE Sheet", url: "https://takeuforward.org/interviews/strivers-sde-sheet-top-coding-interview-problems/" }
+        ]
+      },
+      {
+        text: "In the last week before interviews — do a fast revision pass with Striver's 79 last-moment sheet instead of starting anything new",
+        resources: [
+          { label: "Striver's 79 Sheet", url: "https://takeuforward.org/dsa/strivers-79-last-moment-dsa-sheet-ace-interviews" }
+        ]
+      },
+      {
+        text: "Read a few real interview experiences on takeUforward for companies you're targeting — question patterns and rounds structure",
+        resources: [
+          { label: "takeUforward interview experiences", url: "https://takeuforward.org/interview-experience" }
+        ]
+      },
+      {
+        text: "Hit 150-200 solved problems overall, weighted toward easy/medium",
+        resources: [
+          { label: "LeetCode", url: "https://leetcode.com/" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Design Patterns & SOLID",
+    items: [
+      {
+        text: "SOLID principles — Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion — with one real example each",
+        resources: [
+          { label: "Baeldung: SOLID principles", url: "https://www.baeldung.com/solid-principles" }
+        ]
+      },
+      {
+        text: "Singleton — thread-safe implementations (eager, double-checked locking, enum-based)",
+        resources: [
+          { label: "Baeldung: Singleton", url: "https://www.baeldung.com/java-singleton" }
+        ]
+      },
+      {
+        text: "Factory & Abstract Factory — when to use over plain constructors",
+        resources: [
+          { label: "Baeldung: Factory pattern", url: "https://www.baeldung.com/java-factory-pattern" }
+        ]
+      },
+      {
+        text: "Builder pattern — especially for objects with many optional fields",
+        resources: [
+          { label: "Baeldung: Builder pattern", url: "https://www.baeldung.com/creational-design-patterns#builder" }
+        ]
+      },
+      {
+        text: "Strategy pattern — swap behavior at runtime, common in payment/pricing logic examples",
+        resources: [
+          { label: "Baeldung: Strategy pattern", url: "https://www.baeldung.com/java-strategy-pattern" }
+        ]
+      },
+      {
+        text: "Observer pattern — event listeners, pub-sub basics",
+        resources: [
+          { label: "Baeldung: Observer pattern", url: "https://www.baeldung.com/java-observer-pattern" }
+        ]
+      },
+      {
+        text: "Be ready to refactor a small piece of \"bad\" code live using one of these patterns",
+        resources: [
+          { label: "Refactoring Guru", url: "https://refactoring.guru/design-patterns/java" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "SQL",
+    items: [
+      {
+        text: "Joins — inner, left, right, full — and when each returns what",
+        resources: [
+          { label: "Baeldung: SQL Joins", url: "https://www.baeldung.com/sql/joins" },
+          { label: "Mode SQL tutorial", url: "https://mode.com/sql-tutorial/sql-joins/" }
+        ]
+      },
+      {
+        text: "GROUP BY, HAVING, aggregate functions — write queries from a described scenario",
+        resources: [
+          { label: "Mode SQL tutorial", url: "https://mode.com/sql-tutorial/sql-group-by/" }
+        ]
+      },
+      {
+        text: "Indexing basics — what an index does, when it helps vs hurts writes",
+        resources: [
+          { label: "Use The Index, Luke", url: "https://use-the-index-luke.com/" }
+        ]
+      },
+      {
+        text: "Subqueries vs joins vs window functions — know the tradeoffs",
+        resources: [
+          { label: "Mode: Window functions", url: "https://mode.com/sql-tutorial/sql-window-functions/" }
+        ]
+      },
+      {
+        text: "Practice writing 10-15 queries live/on paper without an IDE's autocomplete",
+        resources: [
+          { label: "LeetCode SQL problems", url: "https://leetcode.com/problemset/database/" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "System Design Basics (light)",
+    items: [
+      {
+        text: "Client-server basics, load balancers, horizontal vs vertical scaling",
+        resources: [
+          { label: "GeeksforGeeks: System design basics", url: "https://www.geeksforgeeks.org/system-design/system-design-tutorial/" }
+        ]
+      },
+      {
+        text: "Caching basics — where a cache fits, cache invalidation, Redis at a conceptual level",
+        resources: [
+          { label: "Baeldung: Caching", url: "https://www.baeldung.com/spring-cache-tutorial" }
+        ]
+      },
+      {
+        text: "Practice: design a URL shortener (a very common light system design question)",
+        resources: [
+          { label: "GeeksforGeeks: URL shortener design", url: "https://www.geeksforgeeks.org/system-design/system-design-url-shortening-service/" }
+        ]
+      },
+      {
+        text: "Practice: \"how would you scale this API if traffic grew 10x\" — talk through it out loud",
+        resources: [
+          { label: "ByteByteGo YT", url: "https://www.youtube.com/results?search_query=bytebytego+system+design+basics" }
+        ]
+      },
+      {
+        text: "Database scaling basics — replication, sharding at a conceptual level (no need to go deep at 1.5 YOE)",
+        resources: [
+          { label: "GeeksforGeeks: Sharding", url: "https://www.geeksforgeeks.org/system-design/database-sharding-a-system-design-concept/" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Low-Level Design (LLD)",
+    items: [
+      {
+        text: "Practice: design a parking lot — classes, relationships, how you'd handle different vehicle types and spot allocation",
+        resources: [
+          { label: "GeeksforGeeks: Parking lot LLD", url: "https://www.geeksforgeeks.org/system-design/design-a-parking-lot-using-object-oriented-analysis/" }
+        ]
+      },
+      {
+        text: "Practice: design a rate limiter — token bucket vs sliding window, where the state lives",
+        resources: [
+          { label: "GeeksforGeeks: Rate limiter design", url: "https://www.geeksforgeeks.org/system-design/rate-limiting-algorithms-system-design/" }
+        ]
+      },
+      {
+        text: "Practice: design an elevator system or a vending machine — pure OOP class design, no infra involved",
+        resources: [
+          { label: "GeeksforGeeks: Elevator system LLD", url: "https://www.geeksforgeeks.org/system-design/design-and-implementation-of-elevator-system/" }
+        ]
+      },
+      {
+        text: "Know the difference between LLD (class-level design) and system design (infra-level) — interviewers use both terms and expect you to know which is which",
+        resources: []
+      }
+    ]
+  },
+  {
+    title: "Microservices",
+    items: [
+      {
+        text: "API Gateway — single entry point, routing, auth offloading — why not let clients call services directly",
+        resources: [
+          { label: "Baeldung: API Gateway pattern", url: "https://www.baeldung.com/spring-cloud-gateway" }
+        ]
+      },
+      {
+        text: "Service discovery — how services find each other without hardcoded addresses (Eureka at a conceptual level)",
+        resources: [
+          { label: "Baeldung: Service discovery", url: "https://www.baeldung.com/spring-cloud-netflix-eureka" }
+        ]
+      },
+      {
+        text: "Circuit breaker pattern — preventing cascading failures when a downstream service is down",
+        resources: [
+          { label: "Baeldung: Circuit breaker (Resilience4j)", url: "https://www.baeldung.com/resilience4j" }
+        ]
+      },
+      {
+        text: "Distributed tracing — why a single request needs a trace ID across services (Sleuth/Zipkin at a conceptual level)",
+        resources: [
+          { label: "Baeldung: Distributed tracing", url: "https://www.baeldung.com/spring-cloud-sleuth-single-application" }
+        ]
+      },
+      {
+        text: "Inter-service communication — REST vs messaging, sync vs async tradeoffs",
+        resources: [
+          { label: "Baeldung: Microservices communication", url: "https://www.baeldung.com/spring-microservices-guide" }
+        ]
+      },
+      {
+        text: "Kafka basics — topics, partitions, consumer groups, at-least-once vs exactly-once delivery",
+        resources: [
+          { label: "Baeldung: Kafka intro", url: "https://www.baeldung.com/apache-kafka" }
+        ]
+      },
+      {
+        text: "RabbitMQ basics — queues, exchanges, routing keys — and when you'd pick it over Kafka",
+        resources: [
+          { label: "Baeldung: RabbitMQ intro", url: "https://www.baeldung.com/rabbitmq" }
+        ]
+      },
+    ]
+  },
+  {
+    title: "CI/CD",
+    items: [
+      {
+        text: "Git — branching strategies, rebase vs merge, resolving conflicts (be ready to explain, not just recite commands)",
+        resources: [
+          { label: "Atlassian Git tutorial", url: "https://www.atlassian.com/git/tutorials" }
+        ]
+      },
+      {
+        text: "Maven — lifecycle phases, dependency scopes, how a build actually gets packaged",
+        resources: [
+          { label: "Baeldung: Maven guide", url: "https://www.baeldung.com/maven" }
+        ]
+      },
+      {
+        text: "Jenkins or GitLab CI basics — what a pipeline stage is, how a build triggers on commit",
+        resources: [
+          { label: "Jenkins docs", url: "https://www.jenkins.io/doc/pipeline/tour/getting-started/" }
+        ]
+      },
+      {
+        text: "Docker — images vs containers, writing a basic Dockerfile for a Spring Boot app",
+        resources: [
+          { label: "Baeldung: Dockerize Spring Boot", url: "https://www.baeldung.com/dockerizing-spring-boot-application" }
+        ]
+      },
+      {
+        text: "Deployment pipelines — blue-green vs rolling deployment concepts (know the difference, not full expertise)",
+        resources: [
+          { label: "AWS: Deployment strategies", url: "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/overview-of-deployment-options-on-aws.html" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Cloud Deployment (AWS basics)",
+    items: [
+      {
+        text: "AWS basics — core services overview (EC2, S3, RDS, IAM at a conceptual level)",
+        resources: [
+          { label: "AWS: Getting started", url: "https://aws.amazon.com/getting-started/" }
+        ]
+      },
+      {
+        text: "EC2 — what an instance is, instance types at a high level, security groups",
+        resources: [
+          { label: "AWS: EC2 docs", url: "https://docs.aws.amazon.com/ec2/" }
+        ]
+      },
+      {
+        text: "S3 — object storage basics, when to use it vs a database",
+        resources: [
+          { label: "AWS: S3 docs", url: "https://docs.aws.amazon.com/s3/" }
+        ]
+      },
+      {
+        text: "Load balancer — what it distributes, health checks, why it sits in front of multiple instances",
+        resources: [
+          { label: "AWS: Elastic Load Balancing", url: "https://docs.aws.amazon.com/elasticloadbalancing/" }
+        ]
+      },
+      {
+        text: "Auto scaling — scaling policies, why it pairs with a load balancer",
+        resources: [
+          { label: "AWS: Auto Scaling docs", url: "https://docs.aws.amazon.com/autoscaling/" }
+        ]
+      },
+      {
+        text: "Monitoring & logging — CloudWatch basics, why centralized logging matters across services",
+        resources: [
+          { label: "AWS: CloudWatch docs", url: "https://docs.aws.amazon.com/cloudwatch/" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Testing",
+    items: [
+      {
+        text: "JUnit 5 basics — annotations, assertions, test lifecycle",
+        resources: [
+          { label: "Baeldung: JUnit 5", url: "https://www.baeldung.com/junit-5" }
+        ]
+      },
+      {
+        text: "Mockito — mocking dependencies, verifying interactions, @MockBean in Spring",
+        resources: [
+          { label: "Baeldung: Mockito", url: "https://www.baeldung.com/mockito-series" }
+        ]
+      },
+      {
+        text: "Write a unit test for a service-layer method with a mocked repository",
+        resources: [
+          { label: "Baeldung: Spring service testing", url: "https://www.baeldung.com/spring-boot-testing" }
+        ]
+      },
+      {
+        text: "Difference between unit, integration, and end-to-end tests — know when each applies",
+        resources: [
+          { label: "Baeldung: Testing pyramid", url: "https://www.baeldung.com/spring-boot-testing" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Project Deep-Dive Prep",
+    items: [
+      {
+        text: "Write a 2-minute spoken summary of your current project's architecture — practice saying it out loud, not just reading it",
+        resources: []
+      },
+      {
+        text: "List 3 technical decisions you made and be ready to explain \"why X over Y\" for each",
+        resources: []
+      },
+      {
+        text: "Pick one real bug you fixed — be ready to explain root cause, how you found it, how you fixed it",
+        resources: []
+      },
+      {
+        text: "Be ready to answer: \"what would you do differently if you rebuilt this project today?\"",
+        resources: []
+      },
+      {
+        text: "Know your project's scale — rough request volume, DB size, number of services — interviewers often ask this to gauge real seniority",
+        resources: []
+      }
+    ]
+  },
+  {
+    title: "Behavioral / HR Round",
+    items: [
+      {
+        text: "Prepare a clear, honest answer for \"why do you want to switch\" — practice saying it without badmouthing your current org",
+        resources: []
+      },
+      {
+        text: "Prepare one story each for: conflict with a teammate, a mistake you made, a time you took initiative",
+        resources: [
+          { label: "STAR method explained", url: "https://www.themuse.com/advice/star-interview-method" }
+        ]
+      },
+      {
+        text: "Prepare 2-3 thoughtful questions to ask the interviewer at the end",
+        resources: []
+      },
+      {
+        text: "Know your expected notice period and be ready to discuss compensation expectations calmly",
+        resources: []
+      }
+    ]
+  },
+  {
+    title: "Final Review — Rapid Q&A",
+    items: [
+      {
+        text: "Core Java rapid-fire Q&A pass (do this in the last week, out loud, timed)",
+        resources: [
+          { label: "Telusko interview Qs YT", url: "https://www.youtube.com/results?search_query=telusko+java+interview+questions" }
+        ]
+      },
+      {
+        text: "Spring Boot + JWT rapid-fire Q&A pass",
+        resources: [
+          { label: "Java Techie interview Qs YT", url: "https://www.youtube.com/results?search_query=java+techie+spring+boot+interview+questions" }
+        ]
+      },
+      {
+        text: "Browse a curated Java interview questions repo (300-500 real asked questions, by topic)",
+        resources: [
+          { label: "GitHub search", url: "https://github.com/search?q=java+interview+questions&type=repositories" }
+        ]
+      },
+      {
+        text: "Read company-specific interview experiences for your target companies",
+        resources: [
+          { label: "GeeksforGeeks Interview Experiences", url: "https://www.geeksforgeeks.org/category/interview-experiences/" }
+        ]
+      }
+    ]
+  }
+];
+
+const PROGRESS_KEY = "java-prep-progress";
+const LOG_KEY = "java-prep-daily-log";
+let progress = {};
+let dailyLog = {};
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+function itemId(si, ii){ return "s" + si + "-i" + ii; }
+
+async function loadState(){
+  try{
+    const p = localStorage.getItem(PROGRESS_KEY);
+    progress = p ? JSON.parse(p) : {};
+  }catch(e){ progress = {}; }
+  try{
+    const l = localStorage.getItem(LOG_KEY);
+    dailyLog = l ? JSON.parse(l) : {};
+  }catch(e){ dailyLog = {}; }
+}
+
+async function saveProgress(){
+  try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
+  catch(e){ console.error("save progress failed", e); }
+}
+async function saveLog(){
+  try{ localStorage.setItem(LOG_KEY, JSON.stringify(dailyLog)); }
+  catch(e){ console.error("save log failed", e); }
+}
+
+function render(){
+  const container = document.getElementById("sectionsContainer");
+  container.innerHTML = "";
+  let totalItems = 0, totalDone = 0;
+
+  DATA.forEach((section, si) => {
+    const sectionDone = section.items.filter((_, ii) => progress[itemId(si,ii)]).length;
+    totalItems += section.items.length;
+    totalDone += sectionDone;
+
+    const sectionEl = document.createElement("div");
+    sectionEl.className = "section glass" + (si === 0 ? "" : " gated");
+    sectionEl.dataset.si = si;
+
+    const pct = section.items.length ? Math.round((sectionDone/section.items.length)*100) : 0;
+
+    sectionEl.innerHTML = `
+      <div class="section-header" data-toggle="${si}">
+        <div class="section-title-row">
+          <div class="section-num">${String(si+1).padStart(2,"0")}</div>
+          <div class="section-title">${section.title}</div>
+          ${si === 0 ? '<span class="preview-badge">FREE PREVIEW</span>' : ''}
+        </div>
+        <div class="section-meta">
+          <div class="section-frac">${sectionDone}/${section.items.length}</div>
+          <div class="mini-track"><div class="mini-fill" style="width:${pct}%"></div></div>
+          <div class="chevron">&#9660;</div>
+        </div>
+      </div>
+      <div class="section-body">
+        ${section.items.map((item, ii) => {
+          const id = itemId(si, ii);
+          const done = !!progress[id];
+          return `
+          <div class="item ${done ? "done" : ""}">
+            <div class="checkbox ${done ? "checked" : ""}" data-item="${id}"></div>
+            <div class="item-body">
+              <div class="item-text">${item.text}</div>
+              <div class="resources">
+                ${item.resources.map(r => `<a class="resource-link" href="${r.url}" target="_blank" rel="noopener">${r.label}</a>`).join("")}
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+    container.appendChild(sectionEl);
+  });
+
+  document.getElementById("mainProgressCount").textContent = totalDone + " / " + totalItems;
+  const overallPct = totalItems ? (totalDone/totalItems)*100 : 0;
+  document.getElementById("mainProgressFill").style.width = overallPct + "%";
+
+  attachHandlers();
+  renderGraph();
+  renderStreak();
+}
+
+function attachHandlers(){
+  document.querySelectorAll(".section-header").forEach(el => {
+    el.onclick = () => {
+      el.closest(".section").classList.toggle("collapsed");
+    };
+  });
+  document.querySelectorAll(".checkbox").forEach(el => {
+    el.onclick = async (e) => {
+      e.stopPropagation();
+      const id = el.dataset.item;
+      progress[id] = !progress[id];
+      const today = todayStr();
+      dailyLog[today] = (dailyLog[today] || 0) + (progress[id] ? 1 : -1);
+      if (dailyLog[today] <= 0) delete dailyLog[today];
+      await saveProgress();
+      await saveLog();
+      render();
+    };
+  });
+}
+
+function renderGraph(){
+  const grid = document.getElementById("graphGrid");
+  grid.innerHTML = "";
+  const days = 70;
+  const today = new Date();
+  const cells = [];
+  for(let i = days - 1; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    const count = dailyLog[key] || 0;
+    let level = 0;
+    if (count >= 1 && count <= 2) level = 1;
+    else if (count >= 3 && count <= 5) level = 2;
+    else if (count > 5) level = 3;
+    cells.push({key, level, isToday: i === 0});
+  }
+  cells.forEach(c => {
+    const cell = document.createElement("div");
+    cell.className = "day-cell" + (c.isToday ? " today" : "");
+    cell.dataset.level = c.level;
+    cell.title = c.key + " — " + (dailyLog[c.key] || 0) + " task(s)";
+    grid.appendChild(cell);
+  });
+}
+
+function renderStreak(){
+  let streak = 0;
+  const today = new Date();
+  for(let i = 0; i < 365; i++){
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    if (dailyLog[key] && dailyLog[key] > 0){
+      streak++;
+    } else {
+      if (i === 0) continue;
+      break;
+    }
+  }
+  document.getElementById("streakNum").textContent = streak;
+}
+
+document.getElementById("resetBtn").onclick = async () => {
+  if (!confirm("Reset all checkboxes and streak data? This can't be undone.")) return;
+  progress = {};
+  dailyLog = {};
+  await saveProgress();
+  await saveLog();
+  render();
+};
+
+function initStarfield(){
+  const canvas = document.getElementById("starfield");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let w, h, stars, dpr;
+  const COLORS = ["#00E5FF", "#A855F7", "#2EF2A8", "#EAF2FF"];
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.width = window.innerWidth * dpr;
+    h = canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    const count = Math.round((window.innerWidth * window.innerHeight) / 6000);
+    stars = Array.from({length: count}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: Math.random() * 0.8 + 0.2,
+      r: (Math.random() * 1.4 + 0.3) * dpr,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      tw: Math.random() * Math.PI * 2,
+      tws: Math.random() * 0.04 + 0.01
+    }));
+  }
+
+  function frame(){
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars){
+      s.y += s.z * 0.25 * dpr;
+      s.tw += s.tws;
+      if (s.y > h + 2){ s.y = -2; s.x = Math.random() * w; }
+      const alpha = 0.35 + Math.abs(Math.sin(s.tw)) * 0.55;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.color;
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = 6 * s.z * dpr;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    frame();
+  }
+}
+
+/* ============ GOOGLE SIGN-IN / AUTH GATE ============ */
+/* 1. Create an OAuth Client ID at https://console.cloud.google.com/apis/credentials
+      (type: "Web application").
+   2. Add your GitHub Pages origin under "Authorized JavaScript origins":
+        https://anuragmalik07.github.io
+      (and http://localhost:5500 for local testing).
+   3. Paste the client ID below. NOTE: Google Sign-In does NOT work when the page
+      is opened via file:// — it must be served over http(s). */
+const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+
+/* PRIVATE LOGIN LOG (developer-only):
+   Paste your Google Apps Script Web App URL here. Every time someone signs in,
+   their email + timestamp is POSTed to a Google Sheet that only YOU can open.
+   Leave as "" to disable logging. See the Apps Script snippet in the chat. */
+const LOGIN_LOG_ENDPOINT = "";
+
+const AUTH_KEY = "java-prep-auth";
+let authUser = null;
+let gsiReady = false;
+
+function logLogin(user){
+  if(!LOGIN_LOG_ENDPOINT) return;
+  try{
+    fetch(LOGIN_LOG_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        email: user.email,
+        name: user.name,
+        time: new Date().toISOString(),
+        page: location.href
+      })
+    }).catch(() => {});
+  }catch(e){}
+}
+
+function decodeJwt(token){
+  try{
+    const base = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(
+      atob(base).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")
+    );
+    return JSON.parse(json);
+  }catch(e){ return null; }
+}
+
+function handleCredential(resp){
+  const payload = decodeJwt(resp.credential);
+  if(!payload || !payload.email) return;
+  authUser = { email: payload.email, name: payload.name || "", picture: payload.picture || "" };
+  try{ localStorage.setItem(AUTH_KEY, JSON.stringify(authUser)); }catch(e){}
+  logLogin(authUser);
+  applyAuth();
+}
+
+function signOut(){
+  authUser = null;
+  try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+  if(gsiReady && window.google && google.accounts && google.accounts.id){
+    google.accounts.id.disableAutoSelect();
+  }
+  applyAuth();
+}
+
+function applyAuth(){
+  document.body.classList.toggle("locked", !authUser);
+  renderAuthBox();
+}
+
+function renderAuthBox(){
+  const box = document.getElementById("authBox");
+  if(!box) return;
+  box.innerHTML = "";
+  const bannerBtn = document.getElementById("lockBannerBtn");
+  if(bannerBtn) bannerBtn.innerHTML = "";
+
+  if(authUser){
+    const chip = document.createElement("div");
+    chip.className = "user-chip";
+    chip.innerHTML =
+      (authUser.picture ? `<img src="${authUser.picture}" alt="" referrerpolicy="no-referrer">` : "") +
+      `<span>${authUser.email}</span>` +
+      `<button id="signOutBtn" class="signout-btn">sign_out()</button>`;
+    box.appendChild(chip);
+    document.getElementById("signOutBtn").onclick = signOut;
+    return;
+  }
+
+  if(gsiReady && window.google && google.accounts && google.accounts.id){
+    google.accounts.id.renderButton(box, {
+      theme: "filled_black", size: "large", shape: "pill", text: "signin_with"
+    });
+    if(bannerBtn){
+      google.accounts.id.renderButton(bannerBtn, {
+        theme: "filled_black", size: "medium", shape: "pill", text: "signin_with"
+      });
+    }
+  } else {
+    box.innerHTML = `<span class="auth-hint">Loading Google Sign-In…</span>`;
+  }
+}
+
+function initAuth(){
+  try{
+    const saved = localStorage.getItem(AUTH_KEY);
+    if(saved) authUser = JSON.parse(saved);
+  }catch(e){ authUser = null; }
+  applyAuth();
+
+  const ready = () => {
+    if(window.google && google.accounts && google.accounts.id){
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredential,
+        auto_select: false
+      });
+      gsiReady = true;
+      renderAuthBox();
+      return true;
+    }
+    return false;
+  };
+  if(!ready()){
+    const t = setInterval(() => { if(ready()) clearInterval(t); }, 300);
+    setTimeout(() => clearInterval(t), 10000);
+  }
+}
+
+(async function init(){
+  await loadState();
+  render();
+  initStarfield();
+  initAuth();
+})();
+</script>
+</body>
+</html>
