@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
     --bg: #05060E;
@@ -167,100 +166,6 @@
   }
 
   .sub{ color: var(--text-muted); font-size: 14px; margin-top: 10px; }
-
-  /* AUTH */
-  .auth-box{
-    display: flex;
-    justify-content: center;
-    margin-top: 18px;
-    min-height: 44px;
-  }
-  .auth-hint{
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  .user-chip{
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 8px 6px 6px;
-    border-radius: 999px;
-    background: var(--bg-card);
-    border: 1px solid rgba(0, 229, 255, 0.28);
-    box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.1);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .user-chip img{
-    width: 30px; height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(0, 229, 255, 0.4);
-  }
-  .user-chip span{
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text);
-  }
-  .signout-btn{
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--text-dim);
-    background: transparent;
-    border: 1px solid var(--border);
-    padding: 5px 11px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  .signout-btn:hover{ color: var(--danger); border-color: var(--danger); }
-
-  /* GATED / LOCKED CONTENT */
-  .gated{ transition: filter 0.35s ease, opacity 0.35s ease; }
-  body.locked .gated{
-    filter: blur(7px);
-    opacity: 0.5;
-    pointer-events: none;
-    user-select: none;
-  }
-  .preview-badge{
-    display: none;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: var(--pass);
-    background: var(--pass-dim);
-    border: 1px solid rgba(46, 242, 168, 0.35);
-    padding: 3px 8px;
-    border-radius: 999px;
-  }
-  body.locked .preview-badge{ display: inline-block; }
-
-  .lock-banner{
-    display: none;
-    position: fixed;
-    left: 50%;
-    bottom: 26px;
-    transform: translateX(-50%);
-    z-index: 50;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 20px;
-    border-radius: 14px;
-    background: rgba(10, 14, 32, 0.85);
-    border: 1px solid rgba(0, 229, 255, 0.35);
-    box-shadow: 0 10px 50px rgba(0, 229, 255, 0.18);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    max-width: calc(100% - 40px);
-  }
-  body.locked .lock-banner{ display: flex; }
-  .lock-banner .lock-text{
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--text);
-  }
-  .lock-banner .lock-text b{ color: var(--accent); text-shadow: var(--glow-cyan); }
 
   /* STATUS BAR */
   .statusbar{
@@ -514,10 +419,9 @@
     <div class="eyebrow">// switch_prep.java</div>
     <h1 class="glitch" data-text="Java Backend Interview Tracker">Java Backend Interview Tracker</h1>
     <div class="sub">Core Java · Concurrency · Spring · DSA — check things off as you go. Progress saves automatically.</div>
-    <div class="auth-box" id="authBox"></div>
   </div>
 
-  <div class="statusbar glass gated">
+  <div class="statusbar glass">
     <div class="statusbar-row">
       <span class="build-label">TOTAL_PROGRESS</span>
       <div class="progress-track"><div class="progress-fill" id="mainProgressFill"></div></div>
@@ -526,12 +430,12 @@
     <div class="streak-box">STREAK <span class="streak-num" id="streakNum">0</span>d</div>
   </div>
 
-  <div class="graph-section glass gated">
+  <div class="graph-section glass">
     <div class="graph-title">DAILY_ACTIVITY (last 70 days)</div>
     <div class="graph-grid" id="graphGrid"></div>
   </div>
 
-  <div class="section glass gated" style="margin-bottom: 24px;">
+  <div class="section glass" style="margin-bottom: 24px;">
     <div class="section-header" data-toggle="version-compare" style="cursor: default;">
       <div class="section-title-row">
         <div class="section-num">JV</div>
@@ -576,11 +480,6 @@
     <button class="reset-btn" id="resetBtn">reset_all_progress()</button>
   </div>
 
-</div>
-
-<div class="lock-banner" id="lockBanner">
-  <span class="lock-text">🔒 Sign in with Google to unlock <b>all sections</b></span>
-  <div id="lockBannerBtn"></div>
 </div>
 
 <script>
@@ -1341,7 +1240,7 @@ function render(){
     totalDone += sectionDone;
 
     const sectionEl = document.createElement("div");
-    sectionEl.className = "section glass" + (si === 0 ? "" : " gated");
+    sectionEl.className = "section glass";
     sectionEl.dataset.si = si;
 
     const pct = section.items.length ? Math.round((sectionDone/section.items.length)*100) : 0;
@@ -1351,7 +1250,6 @@ function render(){
         <div class="section-title-row">
           <div class="section-num">${String(si+1).padStart(2,"0")}</div>
           <div class="section-title">${section.title}</div>
-          ${si === 0 ? '<span class="preview-badge">FREE PREVIEW</span>' : ''}
         </div>
         <div class="section-meta">
           <div class="section-frac">${sectionDone}/${section.items.length}</div>
@@ -1513,140 +1411,10 @@ function initStarfield(){
   }
 }
 
-/* ============ GOOGLE SIGN-IN / AUTH GATE ============ */
-/* 1. Create an OAuth Client ID at https://console.cloud.google.com/apis/credentials
-      (type: "Web application").
-   2. Add your GitHub Pages origin under "Authorized JavaScript origins":
-        https://anuragmalik07.github.io
-      (and http://localhost:5500 for local testing).
-   3. Paste the client ID below. NOTE: Google Sign-In does NOT work when the page
-      is opened via file:// — it must be served over http(s). */
-const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
-
-/* PRIVATE LOGIN LOG (developer-only):
-   Paste your Google Apps Script Web App URL here. Every time someone signs in,
-   their email + timestamp is POSTed to a Google Sheet that only YOU can open.
-   Leave as "" to disable logging. See the Apps Script snippet in the chat. */
-const LOGIN_LOG_ENDPOINT = "";
-
-const AUTH_KEY = "java-prep-auth";
-let authUser = null;
-let gsiReady = false;
-
-function logLogin(user){
-  if(!LOGIN_LOG_ENDPOINT) return;
-  try{
-    fetch(LOGIN_LOG_ENDPOINT, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        email: user.email,
-        name: user.name,
-        time: new Date().toISOString(),
-        page: location.href
-      })
-    }).catch(() => {});
-  }catch(e){}
-}
-
-function decodeJwt(token){
-  try{
-    const base = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const json = decodeURIComponent(
-      atob(base).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")
-    );
-    return JSON.parse(json);
-  }catch(e){ return null; }
-}
-
-function handleCredential(resp){
-  const payload = decodeJwt(resp.credential);
-  if(!payload || !payload.email) return;
-  authUser = { email: payload.email, name: payload.name || "", picture: payload.picture || "" };
-  try{ localStorage.setItem(AUTH_KEY, JSON.stringify(authUser)); }catch(e){}
-  logLogin(authUser);
-  applyAuth();
-}
-
-function signOut(){
-  authUser = null;
-  try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
-  if(gsiReady && window.google && google.accounts && google.accounts.id){
-    google.accounts.id.disableAutoSelect();
-  }
-  applyAuth();
-}
-
-function applyAuth(){
-  document.body.classList.toggle("locked", !authUser);
-  renderAuthBox();
-}
-
-function renderAuthBox(){
-  const box = document.getElementById("authBox");
-  if(!box) return;
-  box.innerHTML = "";
-  const bannerBtn = document.getElementById("lockBannerBtn");
-  if(bannerBtn) bannerBtn.innerHTML = "";
-
-  if(authUser){
-    const chip = document.createElement("div");
-    chip.className = "user-chip";
-    chip.innerHTML =
-      (authUser.picture ? `<img src="${authUser.picture}" alt="" referrerpolicy="no-referrer">` : "") +
-      `<span>${authUser.email}</span>` +
-      `<button id="signOutBtn" class="signout-btn">sign_out()</button>`;
-    box.appendChild(chip);
-    document.getElementById("signOutBtn").onclick = signOut;
-    return;
-  }
-
-  if(gsiReady && window.google && google.accounts && google.accounts.id){
-    google.accounts.id.renderButton(box, {
-      theme: "filled_black", size: "large", shape: "pill", text: "signin_with"
-    });
-    if(bannerBtn){
-      google.accounts.id.renderButton(bannerBtn, {
-        theme: "filled_black", size: "medium", shape: "pill", text: "signin_with"
-      });
-    }
-  } else {
-    box.innerHTML = `<span class="auth-hint">Loading Google Sign-In…</span>`;
-  }
-}
-
-function initAuth(){
-  try{
-    const saved = localStorage.getItem(AUTH_KEY);
-    if(saved) authUser = JSON.parse(saved);
-  }catch(e){ authUser = null; }
-  applyAuth();
-
-  const ready = () => {
-    if(window.google && google.accounts && google.accounts.id){
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleCredential,
-        auto_select: false
-      });
-      gsiReady = true;
-      renderAuthBox();
-      return true;
-    }
-    return false;
-  };
-  if(!ready()){
-    const t = setInterval(() => { if(ready()) clearInterval(t); }, 300);
-    setTimeout(() => clearInterval(t), 10000);
-  }
-}
-
 (async function init(){
   await loadState();
   render();
   initStarfield();
-  initAuth();
 })();
 </script>
 </body>
